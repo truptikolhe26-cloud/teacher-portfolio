@@ -1,10 +1,14 @@
+import darkDeskImg from '../assets/images/hero_workspace_dark_1798196248073.jpg';
+import lightDeskImg from '../assets/images/hero_workspace_light_1798196248661.jpg';
+import pythonVisualImg from '../assets/images/project_python_visual_1798196248865.jpg';
+import webVisualImg from '../assets/images/project_web_visual_1798196249651.jpg';
 import type { DesignId, DesignMeta, FacultyData, VisualKey } from '../types/portfolio';
 
 export const PORTFOLIO_IMAGES = {
-  darkDesk: '/src/assets/images/hero_workspace_dark_1798196248073.jpg',
-  lightDesk: '/src/assets/images/hero_workspace_light_1798196248661.jpg',
-  python: '/src/assets/images/project_python_visual_1798196248865.jpg',
-  web: '/src/assets/images/project_web_visual_1798196249651.jpg',
+  darkDesk: darkDeskImg,
+  lightDesk: lightDeskImg,
+  python: pythonVisualImg,
+  web: webVisualImg,
 } as const;
 
 export function getVisualSrc(key: VisualKey): string | null {

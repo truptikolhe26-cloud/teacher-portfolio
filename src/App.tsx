@@ -1,8 +1,5 @@
-import { useEffect, useState } from 'react';
-import { MultiBento } from './components/designs/MultiBento';
-import { MultiNoir } from './components/designs/MultiNoir';
-import { SingleObsidian } from './components/designs/SingleObsidian';
-import { SinglePearl } from './components/designs/SinglePearl';
+import { Component, Suspense, lazy, useEffect, useState } from 'react';
+import type { ErrorInfo, ReactNode } from 'react';
 import { DesignSwitcher } from './components/shared/DesignSwitcher';
 import {
   CertificateModal,
@@ -22,15 +19,40 @@ import type {
   QualificationItem,
 } from './types/portfolio';
 
+const SingleObsidian = lazy(() =>
+  import('./components/designs/SingleObsidian').then((m) => ({
+    default: m.SingleObsidian,
+  })),
+);
+const SinglePearl = lazy(() =>
+  import('./components/designs/SinglePearl').then((m) => ({
+    default: m.SinglePearl,
+  })),
+);
+const MultiBento = lazy(() =>
+  import('./components/designs/MultiBento').then((m) => ({
+    default: m.MultiBento,
+  })),
+);
+const MultiNoir = lazy(() =>
+  import('./components/designs/MultiNoir').then((m) => ({
+    default: m.MultiNoir,
+  })),
+);
+
 const STORAGE_KEY_MAP = 'faculty-portfolio-v2-by-design';
 const DESIGN_STORAGE_KEY = 'faculty-portfolio-v2-active-design';
 
+function cloneFacultyData(data: FacultyData): FacultyData {
+  return JSON.parse(JSON.stringify(data)) as FacultyData;
+}
+
 function cloneDefaults(): Record<DesignId, FacultyData> {
   return {
-    'single-obsidian': structuredClone(DEFAULT_BY_DESIGN['single-obsidian']),
-    'single-pearl': structuredClone(DEFAULT_BY_DESIGN['single-pearl']),
-    'multi-bento': structuredClone(DEFAULT_BY_DESIGN['multi-bento']),
-    'multi-noir': structuredClone(DEFAULT_BY_DESIGN['multi-noir']),
+    'single-obsidian': cloneFacultyData(DEFAULT_BY_DESIGN['single-obsidian']),
+    'single-pearl': cloneFacultyData(DEFAULT_BY_DESIGN['single-pearl']),
+    'multi-bento': cloneFacultyData(DEFAULT_BY_DESIGN['multi-bento']),
+    'multi-noir': cloneFacultyData(DEFAULT_BY_DESIGN['multi-noir']),
   };
 }
 
@@ -39,7 +61,9 @@ function loadAllData(): Record<DesignId, FacultyData> {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY_MAP);
     if (!raw) return defaults;
-    const parsed = JSON.parse(raw) as Partial<Record<DesignId, Partial<FacultyData>>>;
+    const parsed = JSON.parse(raw) as Partial<
+      Record<DesignId, Partial<FacultyData>>
+    >;
     const ids: DesignId[] = [
       'single-obsidian',
       'single-pearl',
@@ -47,12 +71,18 @@ function loadAllData(): Record<DesignId, FacultyData> {
       'multi-noir',
     ];
     for (const id of ids) {
-      const saved = parsed[id];
-      if (!saved) continue;
+      const saved = parsed?.[id];
+      if (!saved || typeof saved !== 'object') continue;
       defaults[id] = {
         ...defaults[id],
         ...saved,
-        courses: Array.isArray(saved.courses) ? saved.courses : defaults[id].courses,
+        typingPhrases:
+          Array.isArray(saved.typingPhrases) && saved.typingPhrases.length > 0
+            ? saved.typingPhrases
+            : defaults[id].typingPhrases,
+        courses: Array.isArray(saved.courses)
+          ? saved.courses
+          : defaults[id].courses,
         publications: Array.isArray(saved.publications)
           ? saved.publications
           : defaults[id].publications,
@@ -87,10 +117,54 @@ function loadActiveDesign(): DesignId {
   }
 }
 
+interface ErrorBoundaryState {
+  hasError: boolean;
+}
+
+class PortfolioErrorBoundary extends Component<
+  { children: ReactNode; onReset: () => void },
+  ErrorBoundaryState
+> {
+  state: ErrorBoundaryState = { hasError: false };
+
+  static getDerivedStateFromError(): ErrorBoundaryState {
+    return { hasError: true };
+  }
+
+  componentDidCatch(_error: Error, _info: ErrorInfo) {
+    // Handled gracefully by fallback UI
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="flex min-h-screen flex-col items-center justify-center bg-slate-950 px-6 text-center text-slate-100">
+          <h1 className="text-2xl font-semibold">Unable to display portfolio</h1>
+          <p className="mt-2 max-w-md text-sm text-slate-400">
+            Saved browser data may be corrupted or an asset failed to load.
+            Resetting restores the default faculty portfolios.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              this.props.onReset();
+              this.setState({ hasError: false });
+            }}
+            className="mt-6 rounded-lg bg-blue-500 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-400 cursor-pointer"
+          >
+            Reset Portfolio Data
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 export default function App() {
-  const [dataByDesign, setDataByDesign] = useState<Record<DesignId, FacultyData>>(
-    () => loadAllData(),
-  );
+  const [dataByDesign, setDataByDesign] = useState<
+    Record<DesignId, FacultyData>
+  >(() => loadAllData());
   const [activeDesign, setActiveDesign] = useState<DesignId>(() =>
     loadActiveDesign(),
   );
@@ -102,7 +176,9 @@ export default function App() {
   const [pubModalOpen, setPubModalOpen] = useState(false);
   const [editingPub, setEditingPub] = useState<PublicationItem | null>(null);
   const [qualModalOpen, setQualModalOpen] = useState(false);
-  const [editingQual, setEditingQual] = useState<QualificationItem | null>(null);
+  const [editingQual, setEditingQual] = useState<QualificationItem | null>(
+    null,
+  );
   const [certModalOpen, setCertModalOpen] = useState(false);
   const [editingCert, setEditingCert] = useState<CertificateItem | null>(null);
   const [toast, setToast] = useState<string | null>(null);
@@ -111,7 +187,10 @@ export default function App() {
 
   useEffect(() => {
     try {
-      window.localStorage.setItem(STORAGE_KEY_MAP, JSON.stringify(dataByDesign));
+      window.localStorage.setItem(
+        STORAGE_KEY_MAP,
+        JSON.stringify(dataByDesign),
+      );
     } catch {
       setToast('Storage is full. Try removing or using a smaller photo.');
     }
@@ -121,7 +200,7 @@ export default function App() {
     try {
       window.localStorage.setItem(DESIGN_STORAGE_KEY, activeDesign);
     } catch {
-      // Ignore errors
+      // Ignore storage errors
     }
   }, [activeDesign]);
 
@@ -140,6 +219,16 @@ export default function App() {
     }));
   };
 
+  const handleResetAll = () => {
+    try {
+      window.localStorage.removeItem(STORAGE_KEY_MAP);
+    } catch {
+      // Ignore
+    }
+    setDataByDesign(cloneDefaults());
+    notify('All faculty portfolios reset to defaults.');
+  };
+
   const handleSwitchDesign = (id: DesignId) => {
     setActiveDesign(id);
     setActivePage('home');
@@ -152,7 +241,7 @@ export default function App() {
   };
 
   const handleReset = () => {
-    updateCurrent(() => structuredClone(DEFAULT_BY_DESIGN[activeDesign]));
+    updateCurrent(() => cloneFacultyData(DEFAULT_BY_DESIGN[activeDesign]));
     notify('Current design reset to its default template.');
   };
 
@@ -291,12 +380,31 @@ export default function App() {
     onNotify: notify,
   };
 
+  const isDark =
+    activeDesign === 'single-obsidian' || activeDesign === 'multi-noir';
+
   return (
-    <>
-      {activeDesign === 'single-obsidian' && <SingleObsidian {...sharedProps} />}
-      {activeDesign === 'single-pearl' && <SinglePearl {...sharedProps} />}
-      {activeDesign === 'multi-bento' && <MultiBento {...sharedProps} />}
-      {activeDesign === 'multi-noir' && <MultiNoir {...sharedProps} />}
+    <PortfolioErrorBoundary onReset={handleResetAll}>
+      <Suspense
+        fallback={
+          <div
+            className={`flex min-h-screen items-center justify-center text-sm ${
+              isDark
+                ? 'bg-[#070B14] text-slate-400'
+                : 'bg-[#FAF9F6] text-slate-500'
+            }`}
+          >
+            Loading portfolio...
+          </div>
+        }
+      >
+        {activeDesign === 'single-obsidian' && (
+          <SingleObsidian {...sharedProps} />
+        )}
+        {activeDesign === 'single-pearl' && <SinglePearl {...sharedProps} />}
+        {activeDesign === 'multi-bento' && <MultiBento {...sharedProps} />}
+        {activeDesign === 'multi-noir' && <MultiNoir {...sharedProps} />}
+      </Suspense>
 
       <DesignSwitcher
         activeDesign={activeDesign}
@@ -348,6 +456,6 @@ export default function App() {
           {toast}
         </div>
       )}
-    </>
+    </PortfolioErrorBoundary>
   );
 }
