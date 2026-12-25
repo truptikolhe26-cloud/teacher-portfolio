@@ -16,6 +16,7 @@ import {
   ATTRIBUTION_TEXT,
   DESIGN_OPTIONS,
   getVisualSrc,
+  safeExternalUrl,
 } from '../../data/defaultData';
 import type { MultiPageKey, PortfolioViewProps } from '../../types/portfolio';
 import { ContactForm } from '../shared/ContactForm';
@@ -108,10 +109,11 @@ export function MultiNoir({
           <button
             type="button"
             onClick={onEditProfile}
-            className="hidden md:inline-flex items-center gap-1.5 rounded-md border border-amber-400/40 px-3 py-1.5 text-xs font-medium text-amber-300 hover:bg-amber-400/10 whitespace-nowrap shrink-0 cursor-pointer"
+            aria-label="Edit Deck"
+            className="inline-flex items-center gap-1.5 rounded-md border border-amber-400/40 px-2.5 sm:px-3 py-1.5 text-xs font-medium text-amber-300 hover:bg-amber-400/10 whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Pencil className="h-3.5 w-3.5" />
-            Edit Deck
+            <span className="hidden md:inline">Edit Deck</span>
           </button>
         </div>
       </header>
@@ -276,38 +278,45 @@ export function MultiNoir({
                     Add Subject
                   </button>
                 </div>
-                {data.courses.map((course) => (
-                  <div
-                    key={course.id}
-                    className="glass-noir flex items-start justify-between gap-4 rounded-2xl p-6"
-                  >
-                    <div>
-                      <p className="text-xs text-amber-400">{course.level}</p>
-                      <h2 className="font-display-serif mt-1.5 text-2xl font-semibold text-white">
-                        {course.title}
-                      </h2>
-                      <p className="mt-2 text-sm text-zinc-400">
-                        {course.summary}
-                      </p>
-                    </div>
-                    <div className="flex gap-1.5 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => onEditCourse(course)}
-                        className="rounded-md border border-white/15 px-2.5 py-1 text-xs text-zinc-200 cursor-pointer"
-                      >
-                        Edit
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onDeleteCourse(course.id)}
-                        className="rounded-md border border-white/15 p-1 text-zinc-400 hover:text-rose-300 cursor-pointer"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
+                {data.courses.length === 0 ? (
+                  <div className="glass-noir rounded-2xl p-8 text-center text-sm text-zinc-400">
+                    No subjects added yet. Click Add Subject to list courses.
                   </div>
-                ))}
+                ) : (
+                  data.courses.map((course) => (
+                    <div
+                      key={course.id}
+                      className="glass-noir flex items-start justify-between gap-4 rounded-2xl p-6"
+                    >
+                      <div>
+                        <p className="text-xs text-amber-400">{course.level}</p>
+                        <h2 className="font-display-serif mt-1.5 text-2xl font-semibold text-white">
+                          {course.title}
+                        </h2>
+                        <p className="mt-2 text-sm text-zinc-400">
+                          {course.summary}
+                        </p>
+                      </div>
+                      <div className="flex gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => onEditCourse(course)}
+                          className="rounded-md border border-white/15 px-2.5 py-1 text-xs text-zinc-200 cursor-pointer"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onDeleteCourse(course.id)}
+                          aria-label={`Delete ${course.title}`}
+                          className="rounded-md border border-white/15 p-1 text-zinc-400 hover:text-rose-300 cursor-pointer"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  ))
+                )}
               </div>
             )}
 
@@ -323,74 +332,82 @@ export function MultiNoir({
                     Add Publication
                   </button>
                 </div>
-                {data.publications.map((pub) => {
-                  const imgSrc = getVisualSrc(pub.visual);
-                  return (
-                    <article
-                      key={pub.id}
-                      className="glass-noir grid overflow-hidden rounded-2xl sm:grid-cols-12"
-                    >
-                      {imgSrc && (
-                        <div className="sm:col-span-4">
-                          <img
-                            src={imgSrc}
-                            alt={pub.title}
-                            referrerPolicy="no-referrer"
-                            className="h-40 w-full object-cover sm:h-full"
-                          />
-                        </div>
-                      )}
-                      <div
-                        className={`p-6 ${
-                          imgSrc ? 'sm:col-span-8' : 'sm:col-span-12'
-                        }`}
+                {data.publications.length === 0 ? (
+                  <div className="glass-noir rounded-2xl p-8 text-center text-sm text-zinc-400">
+                    No publications added yet. Click Add Publication to add an entry.
+                  </div>
+                ) : (
+                  data.publications.map((pub) => {
+                    const imgSrc = getVisualSrc(pub.visual);
+                    const validLink = safeExternalUrl(pub.link);
+                    return (
+                      <article
+                        key={pub.id}
+                        className="glass-noir grid overflow-hidden rounded-2xl sm:grid-cols-12"
                       >
-                        <p className="text-xs text-zinc-400">
-                          {pub.category} · {pub.venue} · {pub.year}
-                        </p>
-                        <h2 className="font-display-serif mt-1 text-xl font-semibold text-white">
-                          {pub.title}
-                        </h2>
-                        <p className="mt-2 text-sm text-zinc-400">
-                          {pub.summary}
-                        </p>
-                        <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-                          {pub.link ? (
-                            <a
-                              href={pub.link}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="inline-flex items-center gap-1 text-xs font-medium text-amber-400"
-                            >
-                              View Record
-                              <ExternalLink className="h-3 w-3" />
-                            </a>
-                          ) : (
-                            <span className="text-xs text-zinc-500">
-                              Editable Template
-                            </span>
-                          )}
-                          <div className="flex gap-1.5">
-                            <button
-                              type="button"
-                              onClick={() => onEditPublication(pub)}
-                              className="rounded border border-white/15 px-2.5 py-1 text-xs text-zinc-200 cursor-pointer"
-                            >
-                              Edit
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => onDeletePublication(pub.id)}
-                              className="rounded border border-white/15 p-1 text-zinc-400 hover:text-rose-300 cursor-pointer"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </button>
+                        {imgSrc && (
+                          <div className="sm:col-span-4">
+                            <img
+                              src={imgSrc}
+                              alt={pub.title}
+                              referrerPolicy="no-referrer"
+                              className="h-40 w-full object-cover sm:h-full"
+                            />
+                          </div>
+                        )}
+                        <div
+                          className={`p-6 ${
+                            imgSrc ? 'sm:col-span-8' : 'sm:col-span-12'
+                          }`}
+                        >
+                          <p className="text-xs text-zinc-400">
+                            {pub.category} · {pub.venue} · {pub.year}
+                          </p>
+                          <h2 className="font-display-serif mt-1 text-xl font-semibold text-white">
+                            {pub.title}
+                          </h2>
+                          <p className="mt-2 text-sm text-zinc-400">
+                            {pub.summary}
+                          </p>
+                          <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+                            {validLink ? (
+                              <a
+                                href={validLink}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 text-xs font-medium text-amber-400"
+                              >
+                                View Record
+                                <ExternalLink className="h-3 w-3" />
+                              </a>
+                            ) : (
+                              <span className="text-xs text-zinc-500">
+                                {pub.isPlaceholder ? 'Editable Template' : 'No link set'}
+                              </span>
+                            )}
+                            <div className="flex gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => onEditPublication(pub)}
+                                className="rounded border border-white/15 px-2.5 py-1 text-xs text-zinc-200 cursor-pointer"
+                              >
+                                Edit
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => onDeletePublication(pub.id)}
+                                aria-label={`Delete ${pub.title}`}
+                                className="rounded border border-white/15 p-1 text-zinc-400 hover:text-rose-300 cursor-pointer"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </button>
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    </article>
-                  );
-                })}
+                      </article>
+                    );
+                  })
+                )}
               </div>
             )}
 
@@ -410,34 +427,42 @@ export function MultiNoir({
                       + Add Degree
                     </button>
                   </div>
-                  <div className="divide-y divide-white/8">
-                    {data.qualifications.map((qual) => (
-                      <div key={qual.id} className="flex items-center justify-between py-3">
-                        <div>
-                          <p className="font-medium text-white">{qual.degree}</p>
-                          <p className="text-xs text-zinc-400">
-                            {qual.institution} · {qual.year}
-                          </p>
+                  {data.qualifications.length === 0 ? (
+                    <p className="py-4 text-sm text-zinc-400">
+                      No qualifications added yet.
+                    </p>
+                  ) : (
+                    <div className="divide-y divide-white/8">
+                      {data.qualifications.map((qual) => (
+                        <div key={qual.id} className="flex items-center justify-between py-3">
+                          <div>
+                            <p className="font-medium text-white">{qual.degree}</p>
+                            <p className="text-xs text-zinc-400">
+                              {qual.institution} · {qual.year}
+                            </p>
+                          </div>
+                          <div className="flex gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => onEditQualification(qual)}
+                              aria-label={`Edit ${qual.degree}`}
+                              className="p-1 text-zinc-400 hover:text-white cursor-pointer"
+                            >
+                              <Pencil className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => onDeleteQualification(qual.id)}
+                              aria-label={`Delete ${qual.degree}`}
+                              className="p-1 text-zinc-400 hover:text-rose-300 cursor-pointer"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
                         </div>
-                        <div className="flex gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => onEditQualification(qual)}
-                            className="p-1 text-zinc-400 hover:text-white cursor-pointer"
-                          >
-                            <Pencil className="h-3.5 w-3.5" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => onDeleteQualification(qual.id)}
-                            className="p-1 text-zinc-400 hover:text-rose-300 cursor-pointer"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 <div className="glass-noir rounded-2xl p-6">
@@ -454,37 +479,56 @@ export function MultiNoir({
                       + Add Role
                     </button>
                   </div>
-                  <div className="divide-y divide-white/8">
-                    {data.certifications.map((cert) => (
-                      <div key={cert.id} className="flex items-start justify-between gap-4 py-3">
-                        <div>
-                          <p className="font-medium text-white">{cert.title}</p>
-                          <p className="text-xs text-zinc-400">
-                            {cert.issuer} · {cert.date}
-                          </p>
-                          {cert.notes && (
-                            <p className="mt-1 text-xs text-zinc-500">{cert.notes}</p>
-                          )}
+                  {data.certifications.length === 0 ? (
+                    <p className="py-4 text-sm text-zinc-400">
+                      No committee or FDP roles added yet.
+                    </p>
+                  ) : (
+                    <div className="divide-y divide-white/8">
+                      {data.certifications.map((cert) => (
+                        <div key={cert.id} className="flex items-start justify-between gap-4 py-3">
+                          <div>
+                            <p className="font-medium text-white">{cert.title}</p>
+                            <p className="text-xs text-zinc-400">
+                              {cert.issuer} · {cert.date}
+                            </p>
+                            {cert.notes && (
+                              <p className="mt-1 text-xs text-zinc-500">{cert.notes}</p>
+                            )}
+                            {safeExternalUrl(cert.credentialUrl) && (
+                              <a
+                                href={safeExternalUrl(cert.credentialUrl)!}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="mt-1.5 inline-flex items-center gap-1 text-xs font-medium text-amber-400 hover:underline"
+                              >
+                                Verify Certificate
+                                <ExternalLink className="h-3 w-3" />
+                              </a>
+                            )}
+                          </div>
+                          <div className="flex gap-1.5 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => onEditCertificate(cert)}
+                              aria-label={`Edit ${cert.title}`}
+                              className="p-1 text-zinc-400 hover:text-white cursor-pointer"
+                            >
+                              <Pencil className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => onDeleteCertificate(cert.id)}
+                              aria-label={`Delete ${cert.title}`}
+                              className="p-1 text-zinc-400 hover:text-rose-300 cursor-pointer"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
                         </div>
-                        <div className="flex gap-1.5 shrink-0">
-                          <button
-                            type="button"
-                            onClick={() => onEditCertificate(cert)}
-                            className="p-1 text-zinc-400 hover:text-white cursor-pointer"
-                          >
-                            <Pencil className="h-3.5 w-3.5" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => onDeleteCertificate(cert.id)}
-                            className="p-1 text-zinc-400 hover:text-rose-300 cursor-pointer"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
             )}
@@ -499,24 +543,28 @@ export function MultiNoir({
                     <Mail className="h-3.5 w-3.5 text-amber-400" />
                     {data.email}
                   </a>
-                  <a
-                    href={data.scholarUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 hover:text-amber-400"
-                  >
-                    <BookOpen className="h-3.5 w-3.5 text-amber-400" />
-                    Google Scholar
-                  </a>
-                  <a
-                    href={data.linkedin}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 hover:text-amber-400"
-                  >
-                    <Linkedin className="h-3.5 w-3.5 text-amber-400" />
-                    LinkedIn
-                  </a>
+                  {safeExternalUrl(data.scholarUrl) && (
+                    <a
+                      href={safeExternalUrl(data.scholarUrl)!}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 hover:text-amber-400"
+                    >
+                      <BookOpen className="h-3.5 w-3.5 text-amber-400" />
+                      Google Scholar
+                    </a>
+                  )}
+                  {safeExternalUrl(data.linkedin) && (
+                    <a
+                      href={safeExternalUrl(data.linkedin)!}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 hover:text-amber-400"
+                    >
+                      <Linkedin className="h-3.5 w-3.5 text-amber-400" />
+                      LinkedIn
+                    </a>
+                  )}
                 </div>
                 <ContactForm
                   recipientEmail={data.email}

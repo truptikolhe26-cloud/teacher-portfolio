@@ -21,6 +21,7 @@ import {
   DESIGN_OPTIONS,
   PORTFOLIO_IMAGES,
   getVisualSrc,
+  safeExternalUrl,
 } from '../../data/defaultData';
 import type { PortfolioViewProps } from '../../types/portfolio';
 import { ContactForm } from '../shared/ContactForm';
@@ -420,11 +421,11 @@ export function SingleObsidian({
                       </p>
 
                       <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/8 pt-4">
-                        {pub.link ? (
+                        {safeExternalUrl(pub.link) ? (
                           <a
-                            href={pub.link}
+                            href={safeExternalUrl(pub.link)!}
                             target="_blank"
-                            rel="noreferrer"
+                            rel="noopener noreferrer"
                             className="inline-flex items-center gap-1.5 text-sm font-medium text-blue-400 hover:text-blue-300"
                           >
                             DOI / Link
@@ -489,39 +490,48 @@ export function SingleObsidian({
                 </button>
               </div>
 
-              <div className="mt-8 space-y-4">
-                {data.qualifications.map((qual) => (
-                  <div key={qual.id} className="glass-dark rounded-2xl p-6">
-                    <div className="flex items-start justify-between gap-4">
-                      <GraduationCap className="h-5 w-5 text-blue-400 shrink-0" />
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => onEditQualification(qual)}
-                          className="rounded-md p-1 text-slate-400 hover:text-white cursor-pointer"
-                          aria-label={`Edit ${qual.degree}`}
-                        >
-                          <Pencil className="h-3.5 w-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => onDeleteQualification(qual.id)}
-                          className="rounded-md p-1 text-slate-400 hover:text-rose-300 cursor-pointer"
-                          aria-label={`Delete ${qual.degree}`}
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
+              {data.qualifications.length === 0 ? (
+                <div className="glass-dark mt-8 rounded-2xl p-8 text-center">
+                  <GraduationCap className="mx-auto h-7 w-7 text-slate-500" />
+                  <p className="mt-3 text-sm text-slate-300">
+                    No qualifications added yet.
+                  </p>
+                </div>
+              ) : (
+                <div className="mt-8 space-y-4">
+                  {data.qualifications.map((qual) => (
+                    <div key={qual.id} className="glass-dark rounded-2xl p-6">
+                      <div className="flex items-start justify-between gap-4">
+                        <GraduationCap className="h-5 w-5 text-blue-400 shrink-0" />
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => onEditQualification(qual)}
+                            className="rounded-md p-1 text-slate-400 hover:text-white cursor-pointer"
+                            aria-label={`Edit ${qual.degree}`}
+                          >
+                            <Pencil className="h-3.5 w-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => onDeleteQualification(qual.id)}
+                            className="rounded-md p-1 text-slate-400 hover:text-rose-300 cursor-pointer"
+                            aria-label={`Delete ${qual.degree}`}
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
                       </div>
+                      <h3 className="mt-3 text-lg font-semibold text-white">
+                        {qual.degree}
+                      </h3>
+                      <p className="mt-1 text-sm text-slate-300">
+                        {qual.institution} · {qual.year}
+                      </p>
                     </div>
-                    <h3 className="mt-3 text-lg font-semibold text-white">
-                      {qual.degree}
-                    </h3>
-                    <p className="mt-1 text-sm text-slate-300">
-                      {qual.institution} · {qual.year}
-                    </p>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div className="lg:col-span-7">
@@ -569,11 +579,11 @@ export function SingleObsidian({
                               {cert.notes}
                             </p>
                           )}
-                          {cert.credentialUrl && (
+                          {safeExternalUrl(cert.credentialUrl) && (
                             <a
-                              href={cert.credentialUrl}
+                              href={safeExternalUrl(cert.credentialUrl)!}
                               target="_blank"
-                              rel="noreferrer"
+                              rel="noopener noreferrer"
                               className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-blue-400 hover:text-blue-300"
                             >
                               Verify Certificate
@@ -635,24 +645,28 @@ export function SingleObsidian({
                   <Mail className="h-4 w-4 text-blue-400 shrink-0" />
                   <span className="truncate">{data.email}</span>
                 </a>
-                <a
-                  href={data.scholarUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="glass-dark flex items-center gap-3 rounded-xl px-4 py-3.5 text-sm text-slate-200 hover:border-blue-400/40"
-                >
-                  <BookOpen className="h-4 w-4 text-blue-400 shrink-0" />
-                  <span className="truncate">Google Scholar / ORCID</span>
-                </a>
-                <a
-                  href={data.linkedin}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="glass-dark flex items-center gap-3 rounded-xl px-4 py-3.5 text-sm text-slate-200 hover:border-blue-400/40"
-                >
-                  <Linkedin className="h-4 w-4 text-blue-400 shrink-0" />
-                  <span className="truncate">{data.linkedin}</span>
-                </a>
+                {safeExternalUrl(data.scholarUrl) && (
+                  <a
+                    href={safeExternalUrl(data.scholarUrl)!}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="glass-dark flex items-center gap-3 rounded-xl px-4 py-3.5 text-sm text-slate-200 hover:border-blue-400/40"
+                  >
+                    <BookOpen className="h-4 w-4 text-blue-400 shrink-0" />
+                    <span className="truncate">Google Scholar / ORCID</span>
+                  </a>
+                )}
+                {safeExternalUrl(data.linkedin) && (
+                  <a
+                    href={safeExternalUrl(data.linkedin)!}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="glass-dark flex items-center gap-3 rounded-xl px-4 py-3.5 text-sm text-slate-200 hover:border-blue-400/40"
+                  >
+                    <Linkedin className="h-4 w-4 text-blue-400 shrink-0" />
+                    <span className="truncate">{data.linkedin}</span>
+                  </a>
+                )}
               </div>
             </div>
 

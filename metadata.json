@@ -1,6 +1,6 @@
 {
   "name": "Trupti — Portfolio",
-  "description": "Personal portfolio website of Trupti, First Year B.Tech Computer Engineering student in Pune, Maharashtra, India. Features 2 single-page and 2 multi-page portfolio designs. Design by DYPCOEI Incubation Centre.",
+  "description": "Four distinct college faculty portfolio templates (2 single-page and 2 multi-page) with independent editable content. Design by DYPCOEI Incubation Centre.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

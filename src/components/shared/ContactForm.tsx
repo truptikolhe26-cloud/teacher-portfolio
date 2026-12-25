@@ -7,6 +7,8 @@ interface ContactFormProps {
   onNotify: (message: string) => void;
 }
 
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
 export function ContactForm({
   recipientEmail,
   variant,
@@ -21,9 +23,22 @@ export function ContactForm({
 
   const isDark = variant === 'dark-sapphire' || variant === 'dark-amber';
 
+  const focusClass = (() => {
+    switch (variant) {
+      case 'dark-sapphire':
+        return 'focus:border-blue-400 focus:ring-blue-400/40';
+      case 'light-cobalt':
+        return 'focus:border-blue-700 focus:ring-blue-700/25';
+      case 'light-teal':
+        return 'focus:border-teal-700 focus:ring-teal-700/25';
+      case 'dark-amber':
+        return 'focus:border-amber-400 focus:ring-amber-400/35';
+    }
+  })();
+
   const inputClass = isDark
-    ? 'w-full rounded-xl border border-white/12 bg-white/[0.04] px-4 py-3 text-sm text-white placeholder:text-slate-500 transition-colors focus:border-blue-400 focus:outline-none focus:ring-1 focus:ring-blue-400/40'
-    : 'w-full rounded-xl border border-slate-300/80 bg-white/85 px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600/30';
+    ? `w-full rounded-xl border border-white/12 bg-white/[0.04] px-4 py-3 text-sm text-white placeholder:text-slate-500 transition-colors focus:outline-none focus:ring-1 ${focusClass}`
+    : `w-full rounded-xl border border-slate-300/80 bg-white/85 px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:outline-none focus:ring-1 ${focusClass}`;
 
   const labelClass = isDark
     ? 'mb-1.5 block text-xs font-medium text-slate-300'
@@ -48,7 +63,7 @@ export function ContactForm({
       setError('Please complete your name, email address, and message.');
       return;
     }
-    if (!email.includes('@') || !email.includes('.')) {
+    if (!EMAIL_PATTERN.test(email.trim())) {
       setError('Please enter a valid email address.');
       return;
     }
@@ -58,7 +73,7 @@ export function ContactForm({
   };
 
   const mailtoHref = `mailto:${encodeURIComponent(recipientEmail)}?subject=${encodeURIComponent(
-    subject.trim() || `Portfolio Inquiry from ${name.trim()}`,
+    subject.trim() || `Faculty Inquiry from ${name.trim()}`,
   )}&body=${encodeURIComponent(
     `Name: ${name.trim()}\nEmail: ${email.trim()}\n\n${message.trim()}`,
   )}`;
@@ -87,15 +102,15 @@ export function ContactForm({
             isDark ? 'text-white' : 'text-slate-900'
           }`}
         >
-          Thank you, {name}
+          Thank you, {name.trim()}
         </h3>
         <p
           className={`mt-2 max-w-md text-sm leading-relaxed ${
             isDark ? 'text-slate-300' : 'text-slate-600'
           }`}
         >
-          Your message has been captured in this portfolio preview. To send it
-          directly using your mail app, use the button below.
+          Your message has been prepared locally. To send it directly using your
+          mail app, use the button below.
         </p>
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <a
@@ -167,7 +182,7 @@ export function ContactForm({
           type="text"
           value={subject}
           onChange={(e) => setSubject(e.target.value)}
-          placeholder="Project discussion, internship, or academic inquiry"
+          placeholder="Course inquiry, research collaboration, or meeting request"
           className={inputClass}
         />
       </div>

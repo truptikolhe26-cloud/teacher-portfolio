@@ -113,7 +113,7 @@ export default function App() {
     try {
       window.localStorage.setItem(STORAGE_KEY_MAP, JSON.stringify(dataByDesign));
     } catch {
-      // Ignore quota errors
+      setToast('Storage is full. Try removing or using a smaller photo.');
     }
   }, [dataByDesign]);
 

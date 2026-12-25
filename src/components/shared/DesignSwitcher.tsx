@@ -71,6 +71,7 @@ export function DesignSwitcher({ activeDesign, onSelect }: DesignSwitcherProps) 
               <button
                 key={option.id}
                 type="button"
+                aria-pressed={isActive}
                 onClick={() => onSelect(option.id)}
                 className={`rounded-xl px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   isActive ? activeClass : inactiveClass

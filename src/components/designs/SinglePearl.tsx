@@ -16,6 +16,7 @@ import {
 import {
   ATTRIBUTION_TEXT,
   DESIGN_OPTIONS,
+  safeExternalUrl,
 } from '../../data/defaultData';
 import type { PortfolioViewProps } from '../../types/portfolio';
 import { ContactForm } from '../shared/ContactForm';
@@ -234,24 +235,28 @@ export function SinglePearl({
                   <Mail className="h-3.5 w-3.5 text-blue-900 shrink-0" />
                   <span className="truncate">{data.email}</span>
                 </a>
-                <a
-                  href={data.scholarUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex items-center gap-2 text-stone-700 hover:text-blue-900"
-                >
-                  <BookOpen className="h-3.5 w-3.5 text-blue-900 shrink-0" />
-                  <span>ORCID / Scholar Record</span>
-                </a>
-                <a
-                  href={data.linkedin}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex items-center gap-2 text-stone-700 hover:text-blue-900"
-                >
-                  <Linkedin className="h-3.5 w-3.5 text-blue-900 shrink-0" />
-                  <span>LinkedIn Profile</span>
-                </a>
+                {safeExternalUrl(data.scholarUrl) && (
+                  <a
+                    href={safeExternalUrl(data.scholarUrl)!}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 text-stone-700 hover:text-blue-900"
+                  >
+                    <BookOpen className="h-3.5 w-3.5 text-blue-900 shrink-0" />
+                    <span>ORCID / Scholar Record</span>
+                  </a>
+                )}
+                {safeExternalUrl(data.linkedin) && (
+                  <a
+                    href={safeExternalUrl(data.linkedin)!}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 text-stone-700 hover:text-blue-900"
+                  >
+                    <Linkedin className="h-3.5 w-3.5 text-blue-900 shrink-0" />
+                    <span>LinkedIn Profile</span>
+                  </a>
+                )}
               </div>
             </div>
           </aside>
@@ -303,38 +308,44 @@ export function SinglePearl({
                   Add Course
                 </button>
               </div>
-              <div className="divide-y divide-stone-900/10">
-                {data.courses.map((course) => (
-                  <div key={course.id} className="flex items-start justify-between gap-4 py-5">
-                    <div>
-                      <p className="text-xs text-stone-500">{course.level}</p>
-                      <h3 className="font-display-serif mt-1 text-lg font-semibold text-stone-950">
-                        {course.title}
-                      </h3>
-                      <p className="mt-1.5 text-sm text-stone-600">
-                        {course.summary}
-                      </p>
+              {data.courses.length === 0 ? (
+                <p className="py-6 text-sm text-stone-500">
+                  No courses listed yet. Use Add Course to record subjects taught.
+                </p>
+              ) : (
+                <div className="divide-y divide-stone-900/10">
+                  {data.courses.map((course) => (
+                    <div key={course.id} className="flex items-start justify-between gap-4 py-5">
+                      <div>
+                        <p className="text-xs text-stone-500">{course.level}</p>
+                        <h3 className="font-display-serif mt-1 text-lg font-semibold text-stone-950">
+                          {course.title}
+                        </h3>
+                        <p className="mt-1.5 text-sm text-stone-600">
+                          {course.summary}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => onEditCourse(course)}
+                          className="rounded border border-stone-300 px-2 py-1 text-[11px] text-stone-700 hover:bg-white cursor-pointer"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onDeleteCourse(course.id)}
+                          aria-label={`Delete ${course.title}`}
+                          className="rounded border border-stone-300 p-1 text-stone-500 hover:text-rose-700 cursor-pointer"
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </button>
+                      </div>
                     </div>
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => onEditCourse(course)}
-                        className="rounded border border-stone-300 px-2 py-1 text-[11px] text-stone-700 hover:bg-white cursor-pointer"
-                      >
-                        Edit
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onDeleteCourse(course.id)}
-                        aria-label={`Delete ${course.title}`}
-                        className="rounded border border-stone-300 p-1 text-stone-500 hover:text-rose-700 cursor-pointer"
-                      >
-                        <Trash2 className="h-3 w-3" />
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )}
             </section>
 
             {/* Bibliography / Publications */}
@@ -352,55 +363,61 @@ export function SinglePearl({
                   Add Entry
                 </button>
               </div>
-              <ol className="divide-y divide-stone-900/10">
-                {data.publications.map((pub, idx) => (
-                  <li key={pub.id} className="grid gap-4 py-5 sm:grid-cols-12">
-                    <div className="font-mono-code text-xs text-stone-400 tabular-nums sm:col-span-2">
-                      [{idx + 1}] {pub.year}
-                    </div>
-                    <div className="sm:col-span-8">
-                      <h3 className="font-display-serif text-lg font-semibold text-stone-950">
-                        {pub.title}
-                      </h3>
-                      <p className="mt-0.5 text-xs italic text-stone-600">
-                        {pub.venue} · {pub.category}
-                        {pub.isPlaceholder ? ' · Editable Template' : ''}
-                      </p>
-                      <p className="mt-2 text-sm text-stone-600">
-                        {pub.summary}
-                      </p>
-                      {pub.link && (
-                        <a
-                          href={pub.link}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-blue-900 hover:underline"
+              {data.publications.length === 0 ? (
+                <p className="py-6 text-sm text-stone-500">
+                  No bibliography entries added yet. Use Add Entry to include papers or patents.
+                </p>
+              ) : (
+                <ol className="divide-y divide-stone-900/10">
+                  {data.publications.map((pub, idx) => (
+                    <li key={pub.id} className="grid gap-4 py-5 sm:grid-cols-12">
+                      <div className="font-mono-code text-xs text-stone-400 tabular-nums sm:col-span-2">
+                        [{idx + 1}] {pub.year}
+                      </div>
+                      <div className="sm:col-span-8">
+                        <h3 className="font-display-serif text-lg font-semibold text-stone-950">
+                          {pub.title}
+                        </h3>
+                        <p className="mt-0.5 text-xs italic text-stone-600">
+                          {pub.venue} · {pub.category}
+                          {pub.isPlaceholder ? ' · Editable Template' : ''}
+                        </p>
+                        <p className="mt-2 text-sm text-stone-600">
+                          {pub.summary}
+                        </p>
+                        {safeExternalUrl(pub.link) && (
+                          <a
+                            href={safeExternalUrl(pub.link)!}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-blue-900 hover:underline"
+                          >
+                            DOI / Record
+                            <ExternalLink className="h-3 w-3" />
+                          </a>
+                        )}
+                      </div>
+                      <div className="flex items-start gap-1.5 sm:col-span-2 sm:justify-end">
+                        <button
+                          type="button"
+                          onClick={() => onEditPublication(pub)}
+                          className="rounded border border-stone-300 px-2 py-1 text-[11px] text-stone-700 hover:bg-white cursor-pointer"
                         >
-                          DOI / Record
-                          <ExternalLink className="h-3 w-3" />
-                        </a>
-                      )}
-                    </div>
-                    <div className="flex items-start gap-1.5 sm:col-span-2 sm:justify-end">
-                      <button
-                        type="button"
-                        onClick={() => onEditPublication(pub)}
-                        className="rounded border border-stone-300 px-2 py-1 text-[11px] text-stone-700 hover:bg-white cursor-pointer"
-                      >
-                        Edit
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onDeletePublication(pub.id)}
-                        aria-label={`Delete ${pub.title}`}
-                        className="rounded border border-stone-300 p-1 text-stone-500 hover:text-rose-700 cursor-pointer"
-                      >
-                        <Trash2 className="h-3 w-3" />
-                      </button>
-                    </div>
-                  </li>
-                ))}
-              </ol>
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onDeletePublication(pub.id)}
+                          aria-label={`Delete ${pub.title}`}
+                          className="rounded border border-stone-300 p-1 text-stone-500 hover:text-rose-700 cursor-pointer"
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </button>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              )}
             </section>
 
             {/* Qualifications */}
@@ -418,38 +435,44 @@ export function SinglePearl({
                   Add Degree
                 </button>
               </div>
-              <div className="divide-y divide-stone-900/10">
-                {data.qualifications.map((qual) => (
-                  <div key={qual.id} className="flex items-center justify-between gap-4 py-4">
-                    <div className="flex items-start gap-3">
-                      <GraduationCap className="mt-0.5 h-4 w-4 text-blue-900 shrink-0" />
-                      <div>
-                        <p className="font-medium text-stone-950">{qual.degree}</p>
-                        <p className="text-xs text-stone-600">
-                          {qual.institution} · {qual.year}
-                        </p>
+              {data.qualifications.length === 0 ? (
+                <p className="py-6 text-sm text-stone-500">
+                  No degrees listed yet. Click Add Degree to record academic qualifications.
+                </p>
+              ) : (
+                <div className="divide-y divide-stone-900/10">
+                  {data.qualifications.map((qual) => (
+                    <div key={qual.id} className="flex items-center justify-between gap-4 py-4">
+                      <div className="flex items-start gap-3">
+                        <GraduationCap className="mt-0.5 h-4 w-4 text-blue-900 shrink-0" />
+                        <div>
+                          <p className="font-medium text-stone-950">{qual.degree}</p>
+                          <p className="text-xs text-stone-600">
+                            {qual.institution} · {qual.year}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => onEditQualification(qual)}
+                          className="rounded border border-stone-300 px-2 py-1 text-[11px] text-stone-700 cursor-pointer"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onDeleteQualification(qual.id)}
+                          aria-label={`Delete ${qual.degree}`}
+                          className="rounded border border-stone-300 p-1 text-stone-500 hover:text-rose-700 cursor-pointer"
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </button>
                       </div>
                     </div>
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => onEditQualification(qual)}
-                        className="rounded border border-stone-300 px-2 py-1 text-[11px] text-stone-700 cursor-pointer"
-                      >
-                        Edit
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onDeleteQualification(qual.id)}
-                        aria-label={`Delete ${qual.degree}`}
-                        className="rounded border border-stone-300 p-1 text-stone-500 hover:text-rose-700 cursor-pointer"
-                      >
-                        <Trash2 className="h-3 w-3" />
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )}
             </section>
 
             {/* FDPs & Service */}
@@ -467,42 +490,59 @@ export function SinglePearl({
                   Add Record
                 </button>
               </div>
-              <div className="divide-y divide-stone-900/10">
-                {data.certifications.map((cert) => (
-                  <div key={cert.id} className="flex items-start justify-between gap-4 py-4">
-                    <div className="flex items-start gap-3">
-                      <Award className="mt-0.5 h-4 w-4 text-blue-900 shrink-0" />
-                      <div>
-                        <p className="font-medium text-stone-950">{cert.title}</p>
-                        <p className="text-xs text-stone-600">
-                          {cert.issuer} · {cert.date}
-                          {cert.isPlaceholder ? ' · Editable Template' : ''}
-                        </p>
-                        {cert.notes && (
-                          <p className="mt-1 text-xs text-stone-500">{cert.notes}</p>
-                        )}
+              {data.certifications.length === 0 ? (
+                <p className="py-6 text-sm text-stone-500">
+                  No service or STTP records yet. Click Add Record to append one.
+                </p>
+              ) : (
+                <div className="divide-y divide-stone-900/10">
+                  {data.certifications.map((cert) => (
+                    <div key={cert.id} className="flex items-start justify-between gap-4 py-4">
+                      <div className="flex items-start gap-3">
+                        <Award className="mt-0.5 h-4 w-4 text-blue-900 shrink-0" />
+                        <div>
+                          <p className="font-medium text-stone-950">{cert.title}</p>
+                          <p className="text-xs text-stone-600">
+                            {cert.issuer} · {cert.date}
+                            {cert.isPlaceholder ? ' · Editable Template' : ''}
+                          </p>
+                          {cert.notes && (
+                            <p className="mt-1 text-xs text-stone-500">{cert.notes}</p>
+                          )}
+                          {safeExternalUrl(cert.credentialUrl) && (
+                            <a
+                              href={safeExternalUrl(cert.credentialUrl)!}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="mt-1.5 inline-flex items-center gap-1 text-xs font-medium text-blue-900 hover:underline"
+                            >
+                              Verify Certificate
+                              <ExternalLink className="h-3 w-3" />
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => onEditCertificate(cert)}
+                          className="rounded border border-stone-300 px-2 py-1 text-[11px] text-stone-700 cursor-pointer"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onDeleteCertificate(cert.id)}
+                          aria-label={`Delete ${cert.title}`}
+                          className="rounded border border-stone-300 p-1 text-stone-500 hover:text-rose-700 cursor-pointer"
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </button>
                       </div>
                     </div>
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => onEditCertificate(cert)}
-                        className="rounded border border-stone-300 px-2 py-1 text-[11px] text-stone-700 cursor-pointer"
-                      >
-                        Edit
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onDeleteCertificate(cert.id)}
-                        aria-label={`Delete ${cert.title}`}
-                        className="rounded border border-stone-300 p-1 text-stone-500 hover:text-rose-700 cursor-pointer"
-                      >
-                        <Trash2 className="h-3 w-3" />
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )}
             </section>
 
             {/* Contact */}

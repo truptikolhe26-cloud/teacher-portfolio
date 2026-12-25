@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 interface TypingTextProps {
   phrases: string[];
@@ -6,15 +6,29 @@ interface TypingTextProps {
   cursorClassName?: string;
 }
 
+const FALLBACK_PHRASES = ['College Faculty & Educator'];
+
 export function TypingText({
   phrases,
   className = '',
   cursorClassName = '',
 }: TypingTextProps) {
-  const safePhrases = phrases.length > 0 ? phrases : ['Computer Engineering Student'];
+  const phraseKey = phrases.join('\u0000');
+  const safePhrases = useMemo(
+    () => (phrases.length > 0 ? phrases : FALLBACK_PHRASES),
+    [phraseKey],
+  );
+
   const [phraseIndex, setPhraseIndex] = useState(0);
   const [displayText, setDisplayText] = useState('');
   const [isDeleting, setIsDeleting] = useState(false);
+
+  // Reset typing animation cleanly when switching to a design with different phrases
+  useEffect(() => {
+    setPhraseIndex(0);
+    setDisplayText('');
+    setIsDeleting(false);
+  }, [phraseKey]);
 
   useEffect(() => {
     const prefersReduced =

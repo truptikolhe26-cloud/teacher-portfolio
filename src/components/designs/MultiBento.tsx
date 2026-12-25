@@ -23,6 +23,7 @@ import {
   DESIGN_OPTIONS,
   PORTFOLIO_IMAGES,
   getVisualSrc,
+  safeExternalUrl,
 } from '../../data/defaultData';
 import type { MultiPageKey, PortfolioViewProps } from '../../types/portfolio';
 import { ContactForm } from '../shared/ContactForm';
@@ -69,60 +70,62 @@ export function MultiBento({
   return (
     <div className="min-h-screen bg-[#EDF1F5] text-slate-900 selection:bg-teal-700/15 selection:text-teal-950">
       {/* Mobile Header */}
-      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-slate-900/8 bg-white/85 px-5 py-3.5 backdrop-blur-xl lg:hidden">
-        <button
-          type="button"
-          onClick={() => navigate('home')}
-          className="max-w-[200px] truncate text-sm font-bold text-slate-950 cursor-pointer"
-        >
-          {data.name}
-        </button>
-        <button
-          type="button"
-          onClick={() => setMobileMenuOpen((v) => !v)}
-          aria-label="Open menu"
-          className="rounded-lg border border-slate-300 p-1.5 text-slate-800 cursor-pointer"
-        >
-          {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
-      </header>
-
-      {mobileMenuOpen && (
-        <div className="fixed inset-x-0 top-[57px] z-30 border-b border-slate-200 bg-white px-5 py-4 shadow-lg lg:hidden">
-          <nav className="flex flex-col gap-1">
-            {NAV_PAGES.map((item) => {
-              const Icon = item.icon;
-              const active = activePage === item.key;
-              return (
-                <button
-                  key={item.key}
-                  type="button"
-                  onClick={() => navigate(item.key)}
-                  className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium ${
-                    active
-                      ? 'bg-teal-50 text-teal-800'
-                      : 'text-slate-700 hover:bg-slate-50'
-                  }`}
-                >
-                  <Icon className="h-4 w-4" />
-                  {item.label}
-                </button>
-              );
-            })}
-            <button
-              type="button"
-              onClick={() => {
-                setMobileMenuOpen(false);
-                onEditProfile();
-              }}
-              className="mt-2 inline-flex w-fit items-center gap-1.5 rounded-lg bg-teal-700 px-3.5 py-2 text-xs font-medium text-white"
-            >
-              <Pencil className="h-3.5 w-3.5" />
-              Edit Profile
-            </button>
-          </nav>
+      <header className="sticky top-0 z-30 border-b border-slate-900/8 bg-white/85 backdrop-blur-xl lg:hidden">
+        <div className="flex items-center justify-between px-5 py-3.5">
+          <button
+            type="button"
+            onClick={() => navigate('home')}
+            className="max-w-[200px] truncate text-sm font-bold text-slate-950 cursor-pointer"
+          >
+            {data.name}
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((v) => !v)}
+            aria-label="Toggle navigation menu"
+            className="rounded-lg border border-slate-300 p-1.5 text-slate-800 cursor-pointer"
+          >
+            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
         </div>
-      )}
+
+        {mobileMenuOpen && (
+          <div className="border-t border-slate-200 bg-white px-5 py-4">
+            <nav className="flex flex-col gap-1">
+              {NAV_PAGES.map((item) => {
+                const Icon = item.icon;
+                const active = activePage === item.key;
+                return (
+                  <button
+                    key={item.key}
+                    type="button"
+                    onClick={() => navigate(item.key)}
+                    className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium ${
+                      active
+                        ? 'bg-teal-50 text-teal-800'
+                        : 'text-slate-700 hover:bg-slate-50'
+                    }`}
+                  >
+                    <Icon className="h-4 w-4" />
+                    {item.label}
+                  </button>
+                );
+              })}
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  onEditProfile();
+                }}
+                className="mt-2 inline-flex w-fit items-center gap-1.5 rounded-lg bg-teal-700 px-3.5 py-2 text-xs font-medium text-white"
+              >
+                <Pencil className="h-3.5 w-3.5" />
+                Edit Profile
+              </button>
+            </nav>
+          </div>
+        )}
+      </header>
 
       {/* Desktop Fixed Left Sidebar Portal Layout */}
       <div className="mx-auto flex max-w-[1440px]">
@@ -336,40 +339,47 @@ export function MultiBento({
                   </p>
                 </div>
 
-                <div className="grid gap-5 md:grid-cols-2">
-                  {data.courses.map((course) => (
-                    <article
-                      key={course.id}
-                      className="glass-light flex flex-col justify-between rounded-2xl p-6"
-                    >
-                      <div>
-                        <p className="text-xs text-teal-800">{course.level}</p>
-                        <h3 className="mt-2 text-lg font-semibold text-slate-950">
-                          {course.title}
-                        </h3>
-                        <p className="mt-2 text-sm text-slate-600">
-                          {course.summary}
-                        </p>
-                      </div>
-                      <div className="mt-5 flex justify-end gap-2 border-t border-slate-900/8 pt-3">
-                        <button
-                          type="button"
-                          onClick={() => onEditCourse(course)}
-                          className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-700 cursor-pointer"
-                        >
-                          Edit
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => onDeleteCourse(course.id)}
-                          className="rounded-lg border border-slate-300 bg-white p-1 text-slate-500 hover:text-rose-700 cursor-pointer"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
-                      </div>
-                    </article>
-                  ))}
-                </div>
+                {data.courses.length === 0 ? (
+                  <div className="glass-light rounded-2xl p-8 text-center text-sm text-slate-600">
+                    No courses listed yet. Click Add Course to add your subjects.
+                  </div>
+                ) : (
+                  <div className="grid gap-5 md:grid-cols-2">
+                    {data.courses.map((course) => (
+                      <article
+                        key={course.id}
+                        className="glass-light flex flex-col justify-between rounded-2xl p-6"
+                      >
+                        <div>
+                          <p className="text-xs text-teal-800">{course.level}</p>
+                          <h3 className="mt-2 text-lg font-semibold text-slate-950">
+                            {course.title}
+                          </h3>
+                          <p className="mt-2 text-sm text-slate-600">
+                            {course.summary}
+                          </p>
+                        </div>
+                        <div className="mt-5 flex justify-end gap-2 border-t border-slate-900/8 pt-3">
+                          <button
+                            type="button"
+                            onClick={() => onEditCourse(course)}
+                            className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-700 cursor-pointer"
+                          >
+                            Edit
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => onDeleteCourse(course.id)}
+                            aria-label={`Delete ${course.title}`}
+                            className="rounded-lg border border-slate-300 bg-white p-1 text-slate-500 hover:text-rose-700 cursor-pointer"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
 
@@ -393,79 +403,87 @@ export function MultiBento({
                   </button>
                 </div>
 
-                <div className="space-y-5">
-                  {data.publications.map((pub) => {
-                    const imgSrc = getVisualSrc(pub.visual);
-                    return (
-                      <article
-                        key={pub.id}
-                        className="glass-light grid overflow-hidden rounded-3xl sm:grid-cols-12"
-                      >
-                        {imgSrc && (
-                          <div className="sm:col-span-4">
-                            <img
-                              src={imgSrc}
-                              alt={pub.title}
-                              referrerPolicy="no-referrer"
-                              className="h-44 w-full object-cover sm:h-full"
-                            />
-                          </div>
-                        )}
-                        <div
-                          className={`flex flex-col justify-between p-6 ${
-                            imgSrc ? 'sm:col-span-8' : 'sm:col-span-12'
-                          }`}
+                {data.publications.length === 0 ? (
+                  <div className="glass-light rounded-3xl p-10 text-center text-sm text-slate-600">
+                    No research entries added yet. Click Add Entry to begin.
+                  </div>
+                ) : (
+                  <div className="space-y-5">
+                    {data.publications.map((pub) => {
+                      const imgSrc = getVisualSrc(pub.visual);
+                      const validLink = safeExternalUrl(pub.link);
+                      return (
+                        <article
+                          key={pub.id}
+                          className="glass-light grid overflow-hidden rounded-3xl sm:grid-cols-12"
                         >
-                          <div>
-                            <p className="text-xs text-slate-500">
-                              {pub.category} · {pub.venue} · {pub.year}
-                              {pub.isPlaceholder ? ' · Editable Template' : ''}
-                            </p>
-                            <h2 className="mt-1.5 text-xl font-semibold text-slate-950">
-                              {pub.title}
-                            </h2>
-                            <p className="mt-2 text-sm text-slate-600">
-                              {pub.summary}
-                            </p>
-                          </div>
-                          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-900/8 pt-3">
-                            {pub.link ? (
-                              <a
-                                href={pub.link}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="inline-flex items-center gap-1 text-xs font-medium text-teal-800 hover:underline"
-                              >
-                                Open Link
-                                <ExternalLink className="h-3 w-3" />
-                              </a>
-                            ) : (
-                              <span className="text-xs text-slate-400">
-                                Add link via Edit
-                              </span>
-                            )}
-                            <div className="flex items-center gap-2">
-                              <button
-                                type="button"
-                                onClick={() => onEditPublication(pub)}
-                                className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-700 cursor-pointer"
-                              >
-                                Edit
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => onDeletePublication(pub.id)}
-                                className="rounded-lg border border-slate-300 bg-white p-1 text-slate-500 hover:text-rose-700 cursor-pointer"
-                              >
-                                <Trash2 className="h-3.5 w-3.5" />
-                              </button>
+                          {imgSrc && (
+                            <div className="sm:col-span-4">
+                              <img
+                                src={imgSrc}
+                                alt={pub.title}
+                                referrerPolicy="no-referrer"
+                                className="h-44 w-full object-cover sm:h-full"
+                              />
+                            </div>
+                          )}
+                          <div
+                            className={`flex flex-col justify-between p-6 ${
+                              imgSrc ? 'sm:col-span-8' : 'sm:col-span-12'
+                            }`}
+                          >
+                            <div>
+                              <p className="text-xs text-slate-500">
+                                {pub.category} · {pub.venue} · {pub.year}
+                                {pub.isPlaceholder ? ' · Editable Template' : ''}
+                              </p>
+                              <h2 className="mt-1.5 text-xl font-semibold text-slate-950">
+                                {pub.title}
+                              </h2>
+                              <p className="mt-2 text-sm text-slate-600">
+                                {pub.summary}
+                              </p>
+                            </div>
+                            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-900/8 pt-3">
+                              {validLink ? (
+                                <a
+                                  href={validLink}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 text-xs font-medium text-teal-800 hover:underline"
+                                >
+                                  Open Link
+                                  <ExternalLink className="h-3 w-3" />
+                                </a>
+                              ) : (
+                                <span className="text-xs text-slate-400">
+                                  Add link via Edit
+                                </span>
+                              )}
+                              <div className="flex items-center gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => onEditPublication(pub)}
+                                  className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-700 cursor-pointer"
+                                >
+                                  Edit
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => onDeletePublication(pub.id)}
+                                  aria-label={`Delete ${pub.title}`}
+                                  className="rounded-lg border border-slate-300 bg-white p-1 text-slate-500 hover:text-rose-700 cursor-pointer"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                </button>
+                              </div>
                             </div>
                           </div>
-                        </div>
-                      </article>
-                    );
-                  })}
-                </div>
+                        </article>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             )}
 
@@ -486,37 +504,45 @@ export function MultiBento({
                       Add Degree
                     </button>
                   </div>
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    {data.qualifications.map((qual) => (
-                      <div key={qual.id} className="glass-light rounded-2xl p-5">
-                        <div className="flex items-center justify-between">
-                          <GraduationCap className="h-5 w-5 text-teal-700" />
-                          <div className="flex gap-1.5">
-                            <button
-                              type="button"
-                              onClick={() => onEditQualification(qual)}
-                              className="p-1 text-slate-500 hover:text-slate-900 cursor-pointer"
-                            >
-                              <Pencil className="h-3.5 w-3.5" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => onDeleteQualification(qual.id)}
-                              className="p-1 text-slate-500 hover:text-rose-700 cursor-pointer"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </button>
+                  {data.qualifications.length === 0 ? (
+                    <div className="glass-light rounded-2xl p-6 text-sm text-slate-600">
+                      No degrees added yet. Click Add Degree to record qualifications.
+                    </div>
+                  ) : (
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      {data.qualifications.map((qual) => (
+                        <div key={qual.id} className="glass-light rounded-2xl p-5">
+                          <div className="flex items-center justify-between">
+                            <GraduationCap className="h-5 w-5 text-teal-700" />
+                            <div className="flex gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => onEditQualification(qual)}
+                                aria-label={`Edit ${qual.degree}`}
+                                className="p-1 text-slate-500 hover:text-slate-900 cursor-pointer"
+                              >
+                                <Pencil className="h-3.5 w-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => onDeleteQualification(qual.id)}
+                                aria-label={`Delete ${qual.degree}`}
+                                className="p-1 text-slate-500 hover:text-rose-700 cursor-pointer"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </button>
+                            </div>
                           </div>
+                          <h3 className="mt-3 font-semibold text-slate-950">
+                            {qual.degree}
+                          </h3>
+                          <p className="mt-1 text-xs text-slate-600">
+                            {qual.institution} · {qual.year}
+                          </p>
                         </div>
-                        <h3 className="mt-3 font-semibold text-slate-950">
-                          {qual.degree}
-                        </h3>
-                        <p className="mt-1 text-xs text-slate-600">
-                          {qual.institution} · {qual.year}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 <div>
@@ -533,45 +559,63 @@ export function MultiBento({
                       Add Workshop
                     </button>
                   </div>
-                  <div className="space-y-4">
-                    {data.certifications.map((cert) => (
-                      <article key={cert.id} className="glass-light rounded-2xl p-5">
-                        <div className="flex items-start justify-between gap-4">
-                          <div>
-                            <Award className="mb-2 h-4 w-4 text-teal-700" />
-                            <h3 className="font-semibold text-slate-950">
-                              {cert.title}
-                            </h3>
-                            <p className="mt-0.5 text-xs text-slate-600">
-                              {cert.issuer} · {cert.date}
-                              {cert.isPlaceholder ? ' · Editable Template' : ''}
-                            </p>
-                            {cert.notes && (
-                              <p className="mt-2 text-xs text-slate-500">
-                                {cert.notes}
+                  {data.certifications.length === 0 ? (
+                    <div className="glass-light rounded-2xl p-6 text-sm text-slate-600">
+                      No certifications or workshops added yet.
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      {data.certifications.map((cert) => (
+                        <article key={cert.id} className="glass-light rounded-2xl p-5">
+                          <div className="flex items-start justify-between gap-4">
+                            <div>
+                              <Award className="mb-2 h-4 w-4 text-teal-700" />
+                              <h3 className="font-semibold text-slate-950">
+                                {cert.title}
+                              </h3>
+                              <p className="mt-0.5 text-xs text-slate-600">
+                                {cert.issuer} · {cert.date}
+                                {cert.isPlaceholder ? ' · Editable Template' : ''}
                               </p>
-                            )}
+                              {cert.notes && (
+                                <p className="mt-2 text-xs text-slate-500">
+                                  {cert.notes}
+                                </p>
+                              )}
+                              {safeExternalUrl(cert.credentialUrl) && (
+                                <a
+                                  href={safeExternalUrl(cert.credentialUrl)!}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-teal-800 hover:underline"
+                                >
+                                  Verify Certificate
+                                  <ExternalLink className="h-3 w-3" />
+                                </a>
+                              )}
+                            </div>
+                            <div className="flex gap-1.5 shrink-0">
+                              <button
+                                type="button"
+                                onClick={() => onEditCertificate(cert)}
+                                className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-700 cursor-pointer"
+                              >
+                                Edit
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => onDeleteCertificate(cert.id)}
+                                aria-label={`Delete ${cert.title}`}
+                                className="rounded-lg border border-slate-300 bg-white p-1 text-slate-500 hover:text-rose-700 cursor-pointer"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </button>
+                            </div>
                           </div>
-                          <div className="flex gap-1.5 shrink-0">
-                            <button
-                              type="button"
-                              onClick={() => onEditCertificate(cert)}
-                              className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-700 cursor-pointer"
-                            >
-                              Edit
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => onDeleteCertificate(cert.id)}
-                              className="rounded-lg border border-slate-300 bg-white p-1 text-slate-500 hover:text-rose-700 cursor-pointer"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </button>
-                          </div>
-                        </div>
-                      </article>
-                    ))}
-                  </div>
+                        </article>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
             )}
@@ -612,24 +656,28 @@ export function MultiBento({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500">
-                  <a
-                    href={data.scholarUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1 hover:text-teal-800"
-                  >
-                    <BookOpen className="h-3.5 w-3.5" />
-                    Google Scholar
-                  </a>
-                  <a
-                    href={data.linkedin}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1 hover:text-teal-800"
-                  >
-                    <Linkedin className="h-3.5 w-3.5" />
-                    LinkedIn
-                  </a>
+                  {safeExternalUrl(data.scholarUrl) && (
+                    <a
+                      href={safeExternalUrl(data.scholarUrl)!}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 hover:text-teal-800"
+                    >
+                      <BookOpen className="h-3.5 w-3.5" />
+                      Google Scholar
+                    </a>
+                  )}
+                  {safeExternalUrl(data.linkedin) && (
+                    <a
+                      href={safeExternalUrl(data.linkedin)!}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 hover:text-teal-800"
+                    >
+                      <Linkedin className="h-3.5 w-3.5" />
+                      LinkedIn
+                    </a>
+                  )}
                 </div>
               </div>
             )}
